@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>India: air quality, heat stress and dust heatmaps</title>
+  <meta name="description" content="Interactive heatmaps of air quality across India in six AQI systems (India, US, Europe, UK, China, Canada), plus heat stress and dust & haze.">
+  <meta name="theme-color" content="#ffffff">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><rect width='16' height='16' rx='3' fill='%23e93f33'/></svg>">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+  <script type="importmap">
+    {
+      "imports": {
+        "d3": "https://cdn.jsdelivr.net/npm/d3@7.9.0/+esm",
+        "topojson-client": "https://cdn.jsdelivr.net/npm/topojson-client@3.1.0/+esm"
+      }
+    }
+  </script>
+  <script type="module" src="js/main.js"></script>
+</head>
+<body>
+  <div class="nav-outer">
+  <header class="nav">
+    <p class="intro" id="intro"></p>
+    <nav class="tabs-wrap" aria-label="Maps">
+      <div class="tabs" id="tabs" role="tablist"></div>
+      <span class="tab-indicator" id="tab-indicator" aria-hidden="true"></span>
+    </nav>
+  </header>
+  </div>
+  <main>
+    <section class="map-card">
+      <div class="map-head">
+        <div>
+          <h1 id="map-title">Loading…</h1>
+          <p id="map-sub"></p>
+        </div>
+        <dl class="map-time" id="map-time"></dl>
+      </div>
+      <div class="controls" id="controls" aria-label="Map options"></div>
+      <div class="map" id="map">
+        <div class="tooltip" id="tooltip" role="status"></div>
+        <div class="wheel-hint" id="wheel-hint">Hold Ctrl or ⌘ and scroll to zoom</div>
+      </div>
+      <div class="map-foot">
+        <div class="legend" id="legend"></div>
+        <div class="zoom" role="group" aria-label="Zoom">
+          <button id="zoom-in" aria-label="Zoom in">+</button>
+          <button id="zoom-out" aria-label="Zoom out">−</button>
+          <button id="zoom-reset" aria-label="Reset view">
+            <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M2.5 8a5.5 5.5 0 1 0 1.7-4M2.5 2.5V5h2.5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <article class="about" id="about"></article>
+  </main>
+
+  <footer class="footer">
+    <p>
+      Air quality: <a href="https://atmosphere.copernicus.eu/">Copernicus Atmosphere Monitoring Service</a> (CAMS) global forecast.
+      Weather: <a href="https://open-meteo.com/">Open-Meteo</a> (CC BY 4.0).
+      Boundaries: <a href="https://github.com/udit-001/india-maps-data">india-maps-data</a>.
+      Model estimates for general information, not official advisories.
+    </p>
+  </footer>
+</body>
+</html>
