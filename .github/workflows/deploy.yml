@@ -31,8 +31,20 @@ jobs:
           node-version: 22
       - name: Test index calculations
         run: node --test tests/*.test.mjs
+      - id: pages
+        uses: actions/configure-pages@v5
       - name: Fetch forecasts
+        id: fetch
+        # Open-Meteo's free quota is per IP, and GitHub runners share IPs, so a run can
+        # hit the daily limit through no fault of ours. Fall back instead of failing.
+        continue-on-error: true
         run: node scripts/fetch-data.mjs
+      - name: Fall back to the data currently live on the site
+        if: steps.fetch.outcome == 'failure'
+        run: |
+          echo "::warning::Fetching new data failed; redeploying the previous data file. The site will show it as out of date until a later run succeeds."
+          curl -fsSL "${{ steps.pages.outputs.base_url }}/data/latest.json" -o data/latest.json \
+            || { echo "::error::No previously deployed data to fall back to (first deploy?). Re-run this workflow later."; exit 1; }
       - name: Assemble site
         run: |
           mkdir _site

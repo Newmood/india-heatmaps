@@ -29,6 +29,10 @@ async function getJson(url, attempt = 1) {
   const res = await fetch(url, { headers: { 'User-Agent': 'aqi-india-heatmap (github pages)' } });
   if (res.ok) return res.json();
   const body = await res.text();
+  // The daily quota is counted per IP and won't reset within this run, so don't wait on it.
+  if (res.status === 429 && /daily/i.test(body)) {
+    throw new Error(`Open-Meteo daily limit reached for this IP: ${body.slice(0, 200)}`);
+  }
   if (attempt < 5 && (res.status === 429 || res.status >= 500)) {
     const wait = 30000 * attempt;
     console.warn(`HTTP ${res.status}, retrying in ${wait / 1000}s: ${body.slice(0, 200)}`);
