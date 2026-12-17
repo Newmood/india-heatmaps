@@ -38,6 +38,8 @@ npm test               # index and heat-index checks
 2. Go to **Settings → Pages → Source** and choose **GitHub Actions**.
 3. The `Update data and deploy` workflow runs on every push and every 6 hours. You can also run it from the Actions tab.
 
+Open-Meteo's free quota is counted per IP, and GitHub's runners share IPs, so a fetch can hit the daily limit. When that happens the workflow redeploys the data currently live on the site. If nothing is live yet, it uses a `data/latest.json` committed to the repo. To seed one from your machine, run `npm run fetch` and then `git add -f data/latest.json`.
+
 GitHub disables scheduled workflows in public repos after 60 days without commits. Re-enable it from the Actions tab if the data goes stale.
 
 **API budget.** One run makes about 1,520 Open-Meteo calls, one per location per API. At 4 runs a day that is about 6,100 calls, under the free limit of 10,000 a day for non-commercial use. Requests are paced to stay under 600 a minute.

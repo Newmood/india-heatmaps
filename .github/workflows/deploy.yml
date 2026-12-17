@@ -39,12 +39,22 @@ jobs:
         # hit the daily limit through no fault of ours. Fall back instead of failing.
         continue-on-error: true
         run: node scripts/fetch-data.mjs
-      - name: Fall back to the data currently live on the site
+      # Fallback order: the data live on the site (newest), then data/latest.json committed
+      # in the repo (seed for the first deploy). The fetch script only writes the file
+      # after every request succeeds, so a failed fetch leaves the committed copy intact.
+      - name: Fall back to previous data
         if: steps.fetch.outcome == 'failure'
         run: |
-          echo "::warning::Fetching new data failed; redeploying the previous data file. The site will show it as out of date until a later run succeeds."
-          curl -fsSL "${{ steps.pages.outputs.base_url }}/data/latest.json" -o data/latest.json \
-            || { echo "::error::No previously deployed data to fall back to (first deploy?). Re-run this workflow later."; exit 1; }
+          echo "::warning::Fetching new data failed; deploying previous data. The site will show it as out of date until a later run succeeds."
+          if curl -fsSL "${{ steps.pages.outputs.base_url }}/data/latest.json" -o /tmp/live.json; then
+            mv /tmp/live.json data/latest.json
+            echo "Using the data currently live on the site."
+          elif [ -f data/latest.json ]; then
+            echo "Nothing live yet; using the data file committed in the repo."
+          else
+            echo "::error::No previous data available. Re-run this workflow later."
+            exit 1
+          fi
       - name: Assemble site
         run: |
           mkdir _site

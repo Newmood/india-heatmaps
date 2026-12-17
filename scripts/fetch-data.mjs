@@ -26,7 +26,17 @@ const grid = JSON.parse(readFileSync(new URL('data/grid.json', root)));
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
 async function getJson(url, attempt = 1) {
-  const res = await fetch(url, { headers: { 'User-Agent': 'aqi-india-heatmap (github pages)' } });
+  let res;
+  try {
+    res = await fetch(url, { headers: { 'User-Agent': 'aqi-india-heatmap (github pages)' } });
+  } catch (err) {
+    // Network-level failure (timeout, reset): retry with backoff.
+    if (attempt >= 5) throw err;
+    const wait = 15000 * attempt;
+    console.warn(`network error (${err.cause?.code || err.message}), retrying in ${wait / 1000}s`);
+    await sleep(wait);
+    return getJson(url, attempt + 1);
+  }
   if (res.ok) return res.json();
   const body = await res.text();
   // The daily quota is counted per IP and won't reset within this run, so don't wait on it.
